@@ -11,7 +11,7 @@ export default function ContactSection() {
               <span className="w-10 h-10 rounded-full bg-[#345243] grid place-items-center text-lg">📍</span>
               <div>
                 <div className="font-medium">Alamat</div>
-                <a href="https://maps.google.com/?q=Jalan+Braga,+Bandung" target="_blank" rel="noopener noreferrer" className="opacity-80 hover:text-[#b9876c] transition-colors">Jl. Braga, Bandung</a>
+                <a href="https://maps.app.goo.gl/Cm3uo2gUtfqTYw4g9" target="_blank" rel="noopener noreferrer" className="opacity-80 hover:text-[#b9876c] transition-colors">Lapangan Memanah GJG Ciamis</a>
               </div>
             </li>
             <li className="flex items-start gap-4">
@@ -62,7 +62,7 @@ export default function ContactSection() {
             <h4 className="font-semibold mb-3">Lokasi Kami</h4>
             <div className="w-full h-64 rounded-lg overflow-hidden">
               <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3960.798265447389!2d107.60800731476896!3d-6.917464395007055!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e68e64c49b5e0a5%3A0x5c3a1e8f0e9b7c8d!2sJl.%20Braga%2C%20Bandung!5e0!3m2!1sen!2sid!4v1234567890"
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3957.312992641458!2d108.31782756896979!3d-7.318694822767923!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e6f594afb73c14f%3A0x3d0a13cbfa7559b9!2sLapangan%20Memanah%20GJG%20Ciamis!5e0!3m2!1sid!2sid!4v1767945355397!5m2!1sid!2sid"
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}
