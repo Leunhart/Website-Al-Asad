@@ -208,6 +208,7 @@ const Lomba = () => {
                                 <div className="flex gap-2">
                                     <button
                                         onClick={() => openEditForm({
+                                            id_competitions: competition.id_competitions,
                                             event_name: competition.event_name,
                                             organizer: competition.organizer || '',
                                             location: competition.location || '',

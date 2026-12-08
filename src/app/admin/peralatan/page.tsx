@@ -197,6 +197,7 @@ const Peralatan = () => {
                             <div className="flex gap-2">
                                 <button
                                     onClick={() => openEditForm({
+                                        id_equipment: item.id_equipment,
                                         name: item.name,
                                         type: item.type,
                                         quantity: item.quantity,

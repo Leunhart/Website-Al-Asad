@@ -202,10 +202,11 @@ const Jadwal = () => {
                                 <div className="flex gap-2">
                                     <button
                                         onClick={() => openEditForm({
+                                            id_schedules: schedule.id_schedules,
                                             title: schedule.title,
                                             day: schedule.day,
-                                            start_time: schedule.start_time,
-                                            end_time: schedule.end_time,
+                                            start_time: schedule.start_time ? String(schedule.start_time).slice(0, 5) : '',
+                                            end_time: schedule.end_time ? String(schedule.end_time).slice(0, 5) : '',
                                             location: schedule.location,
                                             coach_name: schedule.coach_name,
                                             max_participants: schedule.max_participants,

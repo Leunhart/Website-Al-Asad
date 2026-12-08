@@ -185,6 +185,7 @@ const Prestasi = () => {
               <div className="flex gap-2">
                 <button
                   onClick={() => openEditForm({
+                    id_achievements: achievement.id_achievements,
                     event_name: achievement.event_name.split(' - ')[0] || achievement.event_name,
                     athlete_name: achievement.athlete_name || '',
                     date: achievement.date ? achievement.date.split('T')[0] : '',

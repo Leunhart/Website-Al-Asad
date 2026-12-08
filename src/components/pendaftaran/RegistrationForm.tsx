@@ -145,12 +145,13 @@ export default function RegistrationForm() {
           </div>
         </div>
         <div>
-          <label htmlFor="level_requested" className="block text-sm font-medium mb-2">Level yang Diminati (Opsional)</label>
+          <label htmlFor="level_requested" className="block text-sm font-medium mb-2">Kategori yang Diminati (Opsional)</label>
           <select id="level_requested" name="level_requested" className="w-full px-4 py-3 rounded-lg bg-[#0f1f14] border border-[#e7efe9]/20 focus:border-[#e7efe9]/50 focus:outline-none focus:ring-2 focus:ring-[#e7efe9]/20">
-            <option value="">Pilih level (opsional)</option>
-            <option value="pemula">Pemula</option>
-            <option value="menengah">Menengah</option>
-            <option value="lanjut">Lanjut</option>
+            <option value="">Pilih kategori (opsional)</option>
+            <option value="SD">Sekolah Dasar (SD)</option>
+            <option value="SMP">Sekolah Menengah Pertama (SMP)</option>
+            <option value="SMA">Sekolah Menengah Atas (SMA)</option>
+            <option value="Umum">Umum</option>
           </select>
         </div>
         <div>

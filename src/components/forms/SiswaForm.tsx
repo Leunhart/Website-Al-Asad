@@ -179,7 +179,7 @@ const SiswaForm = ({ isOpen, onClose, onSubmit, initialData }: SiswaFormProps) =
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Level
+              Kategori
             </label>
             <select
               name="level"
@@ -188,11 +188,12 @@ const SiswaForm = ({ isOpen, onClose, onSubmit, initialData }: SiswaFormProps) =
               required
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
             >
-              <option value="">Pilih Level</option>
-              <option value="pemula">Pemula</option>
-              <option value="menengah">Menengah</option>
-              <option value="lanjut">Lanjut</option>
-              {formData.level && !['pemula', 'menengah', 'lanjut'].includes(formData.level) && (
+              <option value="">Pilih Kategori</option>
+              <option value="SD">Sekolah Dasar (SD)</option>
+              <option value="SMP">Sekolah Menengah Pertama (SMP)</option>
+              <option value="SMA">Sekolah Menengah Atas (SMA)</option>
+              <option value="Umum">Umum</option>
+              {formData.level && !['SD', 'SMP', 'SMA', 'Umum'].includes(formData.level) && (
                 <option value={formData.level}>{formData.level}</option>
               )}
             </select>
