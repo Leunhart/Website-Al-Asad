@@ -1,6 +1,7 @@
 'use server'
 
-import { supabase } from '../lib/supabase'
+import { createClient } from '../lib/supabase-server'
+import { requireAdmin } from './auth'
 import { Equipment } from '../types/database'
 
 export type NewEquipmentInput = {
@@ -23,6 +24,7 @@ export type UpdateEquipmentInput = {
 
 export async function getEquipment(): Promise<Equipment[]> {
   try {
+    const supabase = await createClient()
     const { data, error } = await supabase
       .from('equipment')
       .select('*')
@@ -42,6 +44,7 @@ export async function getEquipment(): Promise<Equipment[]> {
 
 export async function getEquipmentById(id: number): Promise<Equipment | null> {
   try {
+    const supabase = await createClient()
     const { data, error } = await supabase
       .from('equipment')
       .select('*')
@@ -64,10 +67,12 @@ export async function createEquipment(
   input: NewEquipmentInput,
 ): Promise<Equipment | null> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const payload = {
       name: input.name,
       type: input.type,
-      quantity: input.quantity,
+      quantity: Number(input.quantity) || 0,
       condition: input.condition,
       location: input.location,
       id_academies: input.id_academies ?? null,
@@ -96,11 +101,13 @@ export async function updateEquipment(
   input: UpdateEquipmentInput,
 ): Promise<Equipment | null> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const updatePayload: Partial<Equipment> = {}
 
     if (typeof input.name !== 'undefined') updatePayload.name = input.name
     if (typeof input.type !== 'undefined') updatePayload.type = input.type
-    if (typeof input.quantity !== 'undefined') updatePayload.quantity = input.quantity
+    if (typeof input.quantity !== 'undefined') updatePayload.quantity = Number(input.quantity) || 0
     if (typeof input.condition !== 'undefined') updatePayload.condition = input.condition
     if (typeof input.location !== 'undefined') updatePayload.location = input.location
     if (typeof input.id_academies !== 'undefined') updatePayload.id_academies = input.id_academies ?? null
@@ -126,6 +133,8 @@ export async function updateEquipment(
 
 export async function deleteEquipment(id: number): Promise<boolean> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const { error } = await supabase
       .from('equipment')
       .delete()

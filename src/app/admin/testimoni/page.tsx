@@ -41,7 +41,7 @@ const Testimoni = () => {
                 await loadTestimonials()
                 console.log('Testimoni berhasil ditambahkan')
             } else {
-                console.error('Error adding testimoni')
+                alert('Gagal menambahkan testimoni.')
             }
         } catch (error) {
             console.error('Error adding testimoni:', error)
@@ -64,7 +64,7 @@ const Testimoni = () => {
                 await loadTestimonials()
                 console.log('Testimoni berhasil diperbarui')
             } else {
-                console.error('Error updating testimoni')
+                alert('Gagal memperbarui testimoni.')
             }
         } catch (error) {
             console.error('Error updating testimoni:', error)
@@ -80,7 +80,7 @@ const Testimoni = () => {
                 await loadTestimonials()
                 console.log('Testimoni berhasil dihapus')
             } else {
-                console.error('Error deleting testimoni')
+                alert('Gagal menghapus testimoni.')
             }
         } catch (error) {
             console.error('Error deleting testimoni:', error)

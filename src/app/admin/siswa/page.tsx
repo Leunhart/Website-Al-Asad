@@ -150,7 +150,7 @@ const Siswa = () => {
                 await loadStudents()
                 console.log('Siswa berhasil diperbarui')
             } else {
-                console.error('Error updating siswa')
+                alert('Gagal memperbarui data siswa.')
             }
         } catch (error) {
             console.error('Error updating siswa:', error)
@@ -168,7 +168,7 @@ const Siswa = () => {
                 await loadStudents()
                 console.log('Siswa berhasil dihapus')
             } else {
-                console.error('Error deleting siswa')
+                alert('Gagal menghapus siswa.')
             }
         } catch (error) {
             console.error('Error deleting siswa:', error)

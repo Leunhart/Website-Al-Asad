@@ -1,6 +1,7 @@
 'use server'
 
-import { supabase } from '../lib/supabase'
+import { createClient } from '../lib/supabase-server'
+import { requireAdmin } from './auth'
 import { Schedule } from '../types/database'
 
 export type ScheduleRequestInput = {
@@ -39,6 +40,7 @@ export type UpdateScheduleInput = {
 
 export async function getSchedules(): Promise<Schedule[]> {
   try {
+    const supabase = await createClient()
     const { data, error } = await supabase
       .from('schedules')
       .select('*')
@@ -58,6 +60,7 @@ export async function getSchedules(): Promise<Schedule[]> {
 
 export async function getScheduleById(id: number): Promise<Schedule | null> {
   try {
+    const supabase = await createClient()
     const { data, error } = await supabase
       .from('schedules')
       .select('*')
@@ -80,6 +83,8 @@ export async function createSchedule(
   input: NewScheduleInput,
 ): Promise<Schedule | null> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const payload = {
       title: input.title,
       day: input.day,
@@ -115,6 +120,8 @@ export async function updateSchedule(
   input: UpdateScheduleInput,
 ): Promise<Schedule | null> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const updatePayload: Partial<Schedule> = {}
 
     if (typeof input.title !== 'undefined') updatePayload.title = input.title
@@ -148,6 +155,8 @@ export async function updateSchedule(
 
 export async function deleteSchedule(id: number): Promise<boolean> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const { error } = await supabase
       .from('schedules')
       .delete()
@@ -172,6 +181,13 @@ export async function requestSchedule(data: ScheduleRequestInput) {
       return { success: false, error: 'Semua field wajib harus diisi' }
     }
 
+    const coachId = Number.parseInt(String(data.coach_id), 10)
+    if (Number.isNaN(coachId) || coachId <= 0) {
+      return { success: false, error: 'Pelatih tidak valid' }
+    }
+
+    const supabase = await createClient()
+
     // Insert into schedule_requests table
     const { error } = await supabase
       .from('schedule_requests')
@@ -182,10 +198,9 @@ export async function requestSchedule(data: ScheduleRequestInput) {
           phone: data.phone,
           preferred_day: data.preferred_day,
           preferred_time: data.preferred_time,
-          coach_id: data.coach_id,
+          coach_id: coachId,
           notes: data.notes || null,
           status: 'pending',
-          created_at: new Date().toISOString(),
         },
       ])
 

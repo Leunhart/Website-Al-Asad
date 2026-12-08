@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { requireAdmin } from '@/src/actions/auth'
+import { requireAdmin, requireAuth } from '@/src/actions/auth'
 import {
   getStudentById,
   updateStudent,
@@ -13,9 +13,10 @@ type RouteContext = {
   }>
 }
 
-// GET single student by id_students (int) (PUBLIC)
+// GET single student by id_students (int) (AUTHENTICATED via RLS)
 export async function GET(_req: Request, { params }: RouteContext) {
   try {
+    await requireAuth()
     const { id } = await params
 
     const idNum = Number(id)
@@ -35,6 +36,9 @@ export async function GET(_req: Request, { params }: RouteContext) {
 
     return NextResponse.json({ ok: true, data: student })
   } catch (error) {
+    if (error instanceof Error && error.message === 'UNAUTHORIZED') {
+      return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 })
+    }
     console.error('[GET /api/students/:id]', error)
     return NextResponse.json({ ok: false, error: 'Internal Server Error' }, { status: 500 })
   }

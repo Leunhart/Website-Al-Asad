@@ -41,7 +41,7 @@ const Prestasi = () => {
         await loadAchievements() // Refresh the list
         console.log('Prestasi berhasil ditambahkan')
       } else {
-        console.error('Error adding prestasi')
+        alert('Gagal menambahkan prestasi.')
       }
     } catch (error) {
       console.error('Error adding prestasi:', error)
@@ -63,7 +63,7 @@ const Prestasi = () => {
         await loadAchievements() // Refresh the list
         console.log('Prestasi berhasil diperbarui')
       } else {
-        console.error('Error updating prestasi')
+        alert('Gagal memperbarui prestasi.')
       }
     } catch (error) {
       console.error('Error updating prestasi:', error)
@@ -79,7 +79,7 @@ const Prestasi = () => {
         await loadAchievements() // Refresh the list
         console.log('Prestasi berhasil dihapus')
       } else {
-        console.error('Error deleting prestasi')
+        alert('Gagal menghapus prestasi.')
       }
     } catch (error) {
       console.error('Error deleting prestasi:', error)

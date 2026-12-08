@@ -1,8 +1,9 @@
 'use server'
 
 import { randomUUID } from 'crypto'
-import { supabase } from '../lib/supabase'
+import { createClient } from '../lib/supabase-server'
 import { getSupabaseAdmin } from '../lib/supabase-admin'
+import { requireAdmin } from './auth'
 import { Coach } from '../types/database'
 
 const COACH_PHOTO_BUCKET = process.env.NEXT_PUBLIC_SUPABASE_COACH_BUCKET || 'coach-photos'
@@ -38,6 +39,8 @@ export async function uploadCoachPhoto(
   file: File,
   opts?: { existingPath?: string }
 ): Promise<{ url: string; path: string } | { error: string }> {
+  await requireAdmin()
+
   if (!(file instanceof File)) {
     return { error: 'File is required' }
   }
@@ -81,6 +84,7 @@ export async function uploadCoachPhoto(
 
 export async function getCoaches(): Promise<Coach[]> {
   try {
+    const supabase = await createClient()
     const { data, error } = await supabase
       .from('coaches')
       .select('*')
@@ -100,6 +104,7 @@ export async function getCoaches(): Promise<Coach[]> {
 
 export async function getCoachById(id: number): Promise<Coach | null> {
   try {
+    const supabase = await createClient()
     const { data, error } = await supabase
       .from('coaches')
       .select('*')
@@ -120,6 +125,8 @@ export async function getCoachById(id: number): Promise<Coach | null> {
 
 export async function createCoach(input: NewCoachInput): Promise<Coach | null> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const payload = {
       full_name: input.full_name,
       phone: input.phone ?? null,
@@ -150,6 +157,8 @@ export async function updateCoach(
   input: UpdateCoachInput,
 ): Promise<Coach | null> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const updatePayload: Partial<Coach> = {}
 
     if (typeof input.full_name !== 'undefined') updatePayload.full_name = input.full_name
@@ -178,6 +187,8 @@ export async function updateCoach(
 
 export async function deleteCoach(id: number): Promise<boolean> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const supabaseAdmin = getSupabaseAdmin()
 
     // Grab existing photo path before deletion

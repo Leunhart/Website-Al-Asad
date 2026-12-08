@@ -45,7 +45,7 @@ const Jadwal = () => {
                 await loadSchedules() // Refresh the list
                 console.log('Jadwal berhasil ditambahkan')
             } else {
-                console.error('Error adding jadwal')
+                alert('Gagal menambahkan jadwal.')
             }
         } catch (error) {
             console.error('Error adding jadwal:', error)
@@ -72,7 +72,7 @@ const Jadwal = () => {
                 await loadSchedules() // Refresh the list
                 console.log('Jadwal berhasil diperbarui')
             } else {
-                console.error('Error updating jadwal')
+                alert('Gagal memperbarui jadwal.')
             }
         } catch (error) {
             console.error('Error updating jadwal:', error)
@@ -88,7 +88,7 @@ const Jadwal = () => {
                 await loadSchedules() // Refresh the list
                 console.log('Jadwal berhasil dihapus')
             } else {
-                console.error('Error deleting jadwal')
+                alert('Gagal menghapus jadwal.')
             }
         } catch (error) {
             console.error('Error deleting jadwal:', error)

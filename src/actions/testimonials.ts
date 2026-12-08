@@ -1,6 +1,7 @@
 'use server'
 
-import { supabase } from '../lib/supabase'
+import { createClient } from '../lib/supabase-server'
+import { requireAdmin } from './auth'
 import { Testimonial } from '../types/database'
 
 export type NewTestimonialInput = {
@@ -19,6 +20,7 @@ export type UpdateTestimonialInput = {
 
 export async function getTestimonials(): Promise<Testimonial[]> {
   try {
+    const supabase = await createClient()
     const { data, error } = await supabase
       .from('testimonials')
       .select('*')
@@ -38,6 +40,7 @@ export async function getTestimonials(): Promise<Testimonial[]> {
 
 export async function getTestimonialById(id: number): Promise<Testimonial | null> {
   try {
+    const supabase = await createClient()
     const { data, error } = await supabase
       .from('testimonials')
       .select('*')
@@ -60,6 +63,8 @@ export async function createTestimonial(
   input: NewTestimonialInput,
 ): Promise<Testimonial | null> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const payload = {
       reviewer_name: input.reviewer_name,
       content: input.content,
@@ -90,6 +95,8 @@ export async function updateTestimonial(
   input: UpdateTestimonialInput,
 ): Promise<Testimonial | null> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const updatePayload: Partial<Testimonial> = {}
 
     if (typeof input.reviewer_name !== 'undefined') updatePayload.reviewer_name = input.reviewer_name
@@ -118,6 +125,8 @@ export async function updateTestimonial(
 
 export async function deleteTestimonial(id: number): Promise<boolean> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const { error } = await supabase
       .from('testimonials')
       .delete()

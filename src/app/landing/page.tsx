@@ -16,6 +16,8 @@ import CallToAction from '@/src/components/landing/CallToAction'
 import Footer from '@/src/components/landing/Footer'
 import LiveScores from '@/src/components/landing/LiveScores'
 
+export const dynamic = 'force-dynamic'
+
 export default async function LandingPage() {
 	const [achievements, coaches, testimonials, competitions] = await Promise.all([
 		getAchievements(),

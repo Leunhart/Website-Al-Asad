@@ -42,10 +42,11 @@ const Akademi = () => {
                 await loadAcademies()
                 console.log('Akademi berhasil ditambahkan')
             } else {
-                console.error('Error adding akademi')
+                alert('Gagal menambahkan akademi.')
             }
         } catch (error) {
             console.error('Error adding akademi:', error)
+            alert('Terjadi kesalahan saat menambahkan akademi.')
         }
     }
 
@@ -66,10 +67,11 @@ const Akademi = () => {
                 await loadAcademies()
                 console.log('Akademi berhasil diperbarui')
             } else {
-                console.error('Error updating akademi')
+                alert('Gagal memperbarui akademi.')
             }
         } catch (error) {
             console.error('Error updating akademi:', error)
+            alert('Terjadi kesalahan saat memperbarui akademi.')
         }
     }
 
@@ -82,7 +84,7 @@ const Akademi = () => {
                 await loadAcademies()
                 console.log('Akademi berhasil dihapus')
             } else {
-                console.error('Error deleting akademi')
+                alert('Gagal menghapus akademi.')
             }
         } catch (error) {
             console.error('Error deleting akademi:', error)

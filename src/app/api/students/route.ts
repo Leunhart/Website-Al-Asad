@@ -1,17 +1,21 @@
 import { NextResponse } from 'next/server'
-import { requireAdmin } from '@/src/actions/auth'
+import { requireAdmin, requireAuth } from '@/src/actions/auth'
 import {
   getStudents,
   createStudent,
   NewStudentInput,
 } from '@/src/actions/students'
 
-// PUBLIC: list students
+// AUTHENTICATED (admin/coach via RLS): list students
 export async function GET() {
   try {
+    await requireAuth()
     const students = await getStudents()
     return NextResponse.json({ ok: true, data: students })
   } catch (error) {
+    if (error instanceof Error && error.message === 'UNAUTHORIZED') {
+      return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 })
+    }
     console.error('[GET /api/students]', error)
     return NextResponse.json({ ok: false, error: 'Internal Server Error' }, { status: 500 })
   }

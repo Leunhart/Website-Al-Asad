@@ -57,20 +57,23 @@ const CoachPage = () => {
                 photoUrl = await uploadPhoto(data.photoFile, editingData?.photo)
             }
 
-            if (editingData?.id_coaches) {
-                await updateCoach(editingData.id_coaches, {
+            const saved = editingData?.id_coaches
+                ? await updateCoach(editingData.id_coaches, {
                     full_name: data.full_name,
                     phone: data.phone || null,
                     photo: photoUrl,
                     id_academies: data.id_academies ?? null,
                 })
-            } else {
-                await createCoach({
+                : await createCoach({
                     full_name: data.full_name,
                     phone: data.phone || null,
                     photo: photoUrl,
                     id_academies: data.id_academies ?? null,
                 })
+
+            if (!saved) {
+                alert('Gagal menyimpan pelatih ke database. Periksa izin admin atau koneksi Supabase.')
+                return
             }
 
             await loadCoaches()
@@ -102,7 +105,7 @@ const CoachPage = () => {
                     await loadCoaches()
                     console.log('Pelatih berhasil dihapus')
                 } else {
-                    console.error('Gagal menghapus pelatih')
+                    alert('Gagal menghapus pelatih.')
                 }
             }
         } catch (error) {

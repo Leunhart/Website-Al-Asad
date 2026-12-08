@@ -1,6 +1,7 @@
 'use server'
 
-import { supabase } from '../lib/supabase'
+import { createClient } from '../lib/supabase-server'
+import { requireAdmin } from './auth'
 import { User } from '../types/database'
 
 export type NewUserInput = {
@@ -21,6 +22,8 @@ export type UpdateUserInput = {
 
 export async function getUsers(): Promise<User[]> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const { data, error } = await supabase
       .from('users')
       .select('*')
@@ -40,6 +43,8 @@ export async function getUsers(): Promise<User[]> {
 
 export async function getUserById(id: number): Promise<User | null> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const { data, error } = await supabase
       .from('users')
       .select('*')
@@ -60,6 +65,8 @@ export async function getUserById(id: number): Promise<User | null> {
 
 export async function createUser(input: NewUserInput): Promise<{ success: boolean; error?: string; data?: User }> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const payload = {
       full_name: input.full_name,
       email: input.email,
@@ -89,6 +96,8 @@ export async function createUser(input: NewUserInput): Promise<{ success: boolea
 
 export async function updateUser(id: number, input: UpdateUserInput): Promise<{ success: boolean; error?: string; data?: User }> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const updatePayload: Partial<User> = {}
 
     if (typeof input.full_name !== 'undefined') updatePayload.full_name = input.full_name
@@ -118,6 +127,8 @@ export async function updateUser(id: number, input: UpdateUserInput): Promise<{ 
 
 export async function deleteUser(id: number): Promise<boolean> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const { error } = await supabase
       .from('users')
       .delete()
@@ -137,6 +148,8 @@ export async function deleteUser(id: number): Promise<boolean> {
 
 export async function getMonthlyMemberGrowth(): Promise<{month: string, count: number}[]> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     // Get data for the last 6 months
     const now = new Date()
     const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1) // Start from 6 months ago
@@ -188,6 +201,8 @@ export async function getMonthlyMemberGrowth(): Promise<{month: string, count: n
 
 export async function getMonthlyCoachGrowth(): Promise<{month: string, count: number}[]> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     // Get data for the last 6 months
     const now = new Date()
     const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1)
@@ -239,6 +254,8 @@ export async function getMonthlyCoachGrowth(): Promise<{month: string, count: nu
 
 export async function getMonthlyStudentGrowth(): Promise<{month: string, count: number}[]> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     // Get data for the last 6 months - students table doesn't have created_at
     // We'll use a different approach or return empty data for now
     const now = new Date()

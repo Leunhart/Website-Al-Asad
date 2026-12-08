@@ -38,7 +38,7 @@ export async function getStudents(
     const supabase = await createClient()
     let query = supabase
       .from('students')
-      .select('id_students, full_name, status, level, asal_sekolah, gender, date_of_birth, address', { count: 'exact' })
+      .select('id_students, full_name, status, level, asal_sekolah, gender, date_of_birth, address, id_academies, achivements', { count: 'exact' })
       .order('full_name', { ascending: true })
 
     // Apply search filter if provided
@@ -116,23 +116,16 @@ export async function createStudent(input: NewStudentInput): Promise<Student | n
       return null
     }
 
-    // Validate level against database enum
-    const validLevels = ['pemula', 'menengah', 'lanjut']
-    if (input.level && !validLevels.includes(input.level)) {
-      console.error(`[createStudent] Validation error: Invalid level '${input.level}'. Valid levels are: ${validLevels.join(', ')}`)
-      return null
-    }
-
     const payload = {
-      full_name: input.full_name,
-      id_academies: input.id_academies,
-      gender: input.gender ?? null,
-      date_of_birth: input.date_of_birth ?? null,
-      level: input.level ?? null,
-      asal_sekolah: input.asal_sekolah ?? null,
-      achivements: input.achivements ?? null,
-      address: input.address ?? null,
-      status: input.status ?? null,
+      full_name: input.full_name.trim(),
+      id_academies: Number(input.id_academies),
+      gender: input.gender || null,
+      date_of_birth: input.date_of_birth || null,
+      level: input.level || null,
+      asal_sekolah: input.asal_sekolah || null,
+      achivements: input.achivements || null,
+      address: input.address || null,
+      status: input.status || 'active',
     }
 
     console.log('[createStudent] Payload:', payload)
@@ -176,15 +169,15 @@ export async function updateStudent(
     const supabase = await createClient()
     const updatePayload: Partial<Student> = {}
 
-    if (typeof input.full_name !== 'undefined') updatePayload.full_name = input.full_name
-    if (typeof input.id_academies !== 'undefined') updatePayload.id_academies = input.id_academies
-    if (typeof input.gender !== 'undefined') updatePayload.gender = input.gender ?? null
-    if (typeof input.date_of_birth !== 'undefined') updatePayload.date_of_birth = input.date_of_birth ?? null
-    if (typeof input.level !== 'undefined') updatePayload.level = input.level ?? null
-    if (typeof input.asal_sekolah !== 'undefined') updatePayload.asal_sekolah = input.asal_sekolah ?? null
-    if (typeof input.achivements !== 'undefined') updatePayload.achivements = input.achivements ?? null
-    if (typeof input.address !== 'undefined') updatePayload.address = input.address ?? null
-    if (typeof input.status !== 'undefined') updatePayload.status = input.status ?? null
+    if (typeof input.full_name !== 'undefined') updatePayload.full_name = input.full_name.trim()
+    if (typeof input.id_academies !== 'undefined') updatePayload.id_academies = Number(input.id_academies)
+    if (typeof input.gender !== 'undefined') updatePayload.gender = input.gender || null
+    if (typeof input.date_of_birth !== 'undefined') updatePayload.date_of_birth = input.date_of_birth || null
+    if (typeof input.level !== 'undefined') updatePayload.level = input.level || null
+    if (typeof input.asal_sekolah !== 'undefined') updatePayload.asal_sekolah = input.asal_sekolah || null
+    if (typeof input.achivements !== 'undefined') updatePayload.achivements = input.achivements || null
+    if (typeof input.address !== 'undefined') updatePayload.address = input.address || null
+    if (typeof input.status !== 'undefined') updatePayload.status = input.status || null
 
     const { data, error } = await supabase
       .from('students')

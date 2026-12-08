@@ -13,9 +13,11 @@ type SimpleScoresPayload = {
 }
 
 function isValidScores(scores: unknown): scores is number[][] {
-  if (!Array.isArray(scores) || scores.length !== 5) return false
+  if (!Array.isArray(scores) || scores.length < 1 || scores.length > 10) return false
+  const firstLength = Array.isArray(scores[0]) ? scores[0].length : 0
+  if (firstLength < 1 || firstLength > 20) return false
   return scores.every((round) => {
-    if (!Array.isArray(round) || round.length !== 6) return false
+    if (!Array.isArray(round) || round.length !== firstLength) return false
     return round.every(
       (score) => Number.isInteger(score) && score >= 0,
     )
@@ -44,7 +46,7 @@ export async function POST(request: Request) {
 
     if (!isValidScores(body.scores)) {
       return NextResponse.json(
-        { ok: false, error: 'scores must be 5 rounds of 6 non-negative integers' },
+        { ok: false, error: 'scores must be 1-10 rounds of 1-20 non-negative integers' },
         { status: 400 },
       )
     }

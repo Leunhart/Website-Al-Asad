@@ -42,7 +42,7 @@ const Peralatan = () => {
                 await loadEquipment() // Refresh the list
                 console.log('Peralatan berhasil ditambahkan')
             } else {
-                console.error('Error adding peralatan')
+                alert('Gagal menambahkan peralatan.')
             }
         } catch (error) {
             console.error('Error adding peralatan:', error)
@@ -66,7 +66,7 @@ const Peralatan = () => {
                 await loadEquipment() // Refresh the list
                 console.log('Peralatan berhasil diperbarui')
             } else {
-                console.error('Error updating peralatan')
+                alert('Gagal memperbarui peralatan.')
             }
         } catch (error) {
             console.error('Error updating peralatan:', error)
@@ -82,7 +82,7 @@ const Peralatan = () => {
                 await loadEquipment() // Refresh the list
                 console.log('Peralatan berhasil dihapus')
             } else {
-                console.error('Error deleting peralatan')
+                alert('Gagal menghapus peralatan.')
             }
         } catch (error) {
             console.error('Error deleting peralatan:', error)

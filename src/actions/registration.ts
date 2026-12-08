@@ -1,42 +1,38 @@
 'use server'
 
-import { supabase } from '@/src/lib/supabase'
+import { createClient } from '@/src/lib/supabase-server'
 
-interface RegistrationData {
+export interface RegistrationData {
   full_name: string
-  email: string
-  phone: string
+  gender: string
   date_of_birth: string
-  address: string
-  parent_name: string
-  parent_phone: string
-  experience?: string
-  medical_notes?: string
+  phone?: string | null
+  address?: string | null
+  level_requested?: string | null
+  id_academies?: number | null
 }
 
 export async function registerStudent(data: RegistrationData) {
   try {
-    // Validate required fields
-    if (!data.full_name || !data.email || !data.phone || !data.date_of_birth || !data.address || !data.parent_name || !data.parent_phone) {
-      return { success: false, error: 'Semua field wajib harus diisi' }
+    // Validate required fields matching public.registrations schema
+    if (!data.full_name?.trim() || !data.gender?.trim() || !data.date_of_birth?.trim()) {
+      return { success: false, error: 'Nama lengkap, jenis kelamin, dan tanggal lahir wajib diisi' }
     }
 
-    // Insert into registrations table (you may need to create this table)
+    const supabase = await createClient()
+
     const { error } = await supabase
       .from('registrations')
       .insert([
         {
-          full_name: data.full_name,
-          email: data.email,
-          phone: data.phone,
-          date_of_birth: data.date_of_birth,
-          address: data.address,
-          parent_name: data.parent_name,
-          parent_phone: data.parent_phone,
-          experience: data.experience || null,
-          medical_notes: data.medical_notes || null,
+          full_name: data.full_name.trim(),
+          gender: data.gender.trim(),
+          date_of_birth: data.date_of_birth.trim(),
+          phone: data.phone?.trim() || null,
+          address: data.address?.trim() || null,
+          level_requested: data.level_requested?.trim() || null,
+          id_academies: data.id_academies ?? 1,
           status: 'pending',
-          created_at: new Date().toISOString(),
         },
       ])
 

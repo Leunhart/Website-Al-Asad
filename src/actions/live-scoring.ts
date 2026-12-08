@@ -1,6 +1,7 @@
 'use server'
 
-import { supabase } from '../lib/supabase'
+import { createClient } from '../lib/supabase-server'
+import { requireAdmin } from './auth'
 import { LiveScore } from '../types/database'
 
 export type NewLiveScoreInput = {
@@ -20,6 +21,7 @@ export type UpdateLiveScoreInput = {
 
 export async function getLiveScores(competitionId: number): Promise<LiveScore[]> {
   try {
+    const supabase = await createClient()
     const { data, error } = await supabase
       .from('live_scores')
       .select('*')
@@ -40,6 +42,7 @@ export async function getLiveScores(competitionId: number): Promise<LiveScore[]>
 
 export async function getLiveScoreById(id: number): Promise<LiveScore | null> {
   try {
+    const supabase = await createClient()
     const { data, error } = await supabase
       .from('live_scores')
       .select('*')
@@ -62,10 +65,12 @@ export async function createLiveScore(
   input: NewLiveScoreInput,
 ): Promise<LiveScore | null> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const payload = {
       competition_id: input.competition_id,
       athlete_name: input.athlete_name,
-      score: input.score,
+      score: Number(input.score) || 0,
       round: input.round,
       notes: input.notes ?? null,
     }
@@ -93,10 +98,12 @@ export async function updateLiveScore(
   input: UpdateLiveScoreInput,
 ): Promise<LiveScore | null> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const updatePayload: Partial<LiveScore> = {}
 
     if (typeof input.athlete_name !== 'undefined') updatePayload.athlete_name = input.athlete_name
-    if (typeof input.score !== 'undefined') updatePayload.score = input.score
+    if (typeof input.score !== 'undefined') updatePayload.score = Number(input.score) || 0
     if (typeof input.round !== 'undefined') updatePayload.round = input.round
     if (typeof input.notes !== 'undefined') updatePayload.notes = input.notes ?? null
 
@@ -121,6 +128,8 @@ export async function updateLiveScore(
 
 export async function deleteLiveScore(id: number): Promise<boolean> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const { error } = await supabase
       .from('live_scores')
       .delete()

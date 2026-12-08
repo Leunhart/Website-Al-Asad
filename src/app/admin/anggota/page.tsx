@@ -42,7 +42,7 @@ const Anggota = () => {
                 await loadUsers() // Refresh the list
                 console.log('Pelatih berhasil ditambahkan')
             } else {
-                console.error('Error adding pelatih:', result.error)
+                alert('Gagal menambahkan anggota: ' + (result.error || 'Unknown error'))
             }
         } catch (error) {
             console.error('Error adding pelatih:', error)
@@ -67,7 +67,7 @@ const Anggota = () => {
                     await loadUsers() // Refresh the list
                     console.log('Anggota berhasil diperbarui')
                 } else {
-                    console.error('Error updating anggota:', result.error)
+                    alert('Gagal memperbarui anggota: ' + (result.error || 'Unknown error'))
                 }
             } else {
                 console.log('Tidak ada perubahan data')
@@ -96,7 +96,7 @@ const Anggota = () => {
                     await loadUsers() // Refresh the list
                     console.log('Anggota berhasil dihapus')
                 } else {
-                    console.error('Gagal menghapus anggota')
+                    alert('Gagal menghapus anggota.')
                 }
             }
         } catch (error) {

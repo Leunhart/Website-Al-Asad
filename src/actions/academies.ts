@@ -1,6 +1,7 @@
 'use server'
 
-import { supabase } from '@/src/lib/supabase'
+import { createClient } from '@/src/lib/supabase-server'
+import { requireAdmin } from './auth'
 import type { Academy } from '@/src/types/database'
 
 export type NewAcademyInput = {
@@ -22,6 +23,7 @@ export type UpdateAcademyInput = {
 // READ: all academies (public)
 export async function getAcademies(): Promise<Academy[]> {
   try {
+    const supabase = await createClient()
     const { data, error } = await supabase
       .from('academies')
       .select('*')
@@ -42,6 +44,7 @@ export async function getAcademies(): Promise<Academy[]> {
 // READ: one academy by id_academies
 export async function getAcademyById(id: number): Promise<Academy | null> {
   try {
+    const supabase = await createClient()
     const { data, error } = await supabase
       .from('academies')
       .select('*')
@@ -63,6 +66,8 @@ export async function getAcademyById(id: number): Promise<Academy | null> {
 // CREATE
 export async function createAcademy(input: NewAcademyInput): Promise<Academy | null> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const payload = {
       name: input.name,
       phone: input.phone ?? null,
@@ -95,6 +100,8 @@ export async function updateAcademy(
   input: UpdateAcademyInput,
 ): Promise<Academy | null> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const updatePayload: Partial<Academy> = {}
 
     if (typeof input.name !== 'undefined') updatePayload.name = input.name
@@ -125,6 +132,8 @@ export async function updateAcademy(
 // DELETE
 export async function deleteAcademy(id: number): Promise<boolean> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const { error } = await supabase
       .from('academies')
       .delete()

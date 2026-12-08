@@ -1,6 +1,7 @@
 'use server'
 
-import { supabase } from '../lib/supabase'
+import { createClient } from '../lib/supabase-server'
+import { requireAdmin } from './auth'
 import { Achievement } from '../types/database'
 
 export type NewAchievementInput = {
@@ -21,6 +22,7 @@ export type UpdateAchievementInput = {
 
 export async function getAchievements() {
   try {
+    const supabase = await createClient()
     const { data, error } = await supabase
       .from('achievements')
       .select('*')
@@ -40,6 +42,7 @@ export async function getAchievements() {
 
 export async function getAchievementById(id: number): Promise<Achievement | null> {
   try {
+    const supabase = await createClient()
     const { data, error } = await supabase
       .from('achievements')
       .select('*')
@@ -62,6 +65,8 @@ export async function createAchievement(
   input: NewAchievementInput,
 ): Promise<Achievement | null> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const payload = {
       event_name: input.event_name,
       date: input.date ?? null,
@@ -93,6 +98,8 @@ export async function updateAchievement(
   input: UpdateAchievementInput,
 ): Promise<Achievement | null> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const updatePayload: Partial<Achievement> = {}
 
     if (typeof input.event_name !== 'undefined') updatePayload.event_name = input.event_name
@@ -122,6 +129,8 @@ export async function updateAchievement(
 
 export async function deleteAchievement(id: number): Promise<boolean> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const { error } = await supabase
       .from('achievements')
       .delete()

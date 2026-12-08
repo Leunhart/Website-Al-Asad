@@ -63,7 +63,7 @@ const LiveScoring = () => {
                 await loadLiveScores(selectedCompetition) // Refresh the list
                 console.log('Live score berhasil ditambahkan')
             } else {
-                console.error('Error adding live score')
+                alert('Gagal menambahkan live score.')
             }
         } catch (error) {
             console.error('Error adding live score:', error)
@@ -86,7 +86,7 @@ const LiveScoring = () => {
                 await loadLiveScores(selectedCompetition) // Refresh the list
                 console.log('Live score berhasil diperbarui')
             } else {
-                console.error('Error updating live score')
+                alert('Gagal memperbarui live score.')
             }
         } catch (error) {
             console.error('Error updating live score:', error)
@@ -102,7 +102,7 @@ const LiveScoring = () => {
                 await loadLiveScores(selectedCompetition) // Refresh the list
                 console.log('Live score berhasil dihapus')
             } else {
-                console.error('Error deleting live score')
+                alert('Gagal menghapus live score.')
             }
         } catch (error) {
             console.error('Error deleting live score:', error)

@@ -172,25 +172,29 @@ const SiswaForm = ({ isOpen, onClose, onSubmit, initialData }: SiswaFormProps) =
               name="date_of_birth"
               value={formData.date_of_birth}
               onChange={handleChange}
+              required
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
             />
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Kategori
+              Level
             </label>
             <select
               name="level"
               value={formData.level}
               onChange={handleChange}
+              required
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
             >
-              <option value="">Pilih Kategori</option>
-              <option value="SD">Sekolah Dasar</option>
-              <option value="SMP">Sekolah Menengah Pertama</option>
-              <option value="SMA">Sekolah Menengah Atas</option>
-              <option value="Umum">Umum</option>
+              <option value="">Pilih Level</option>
+              <option value="pemula">Pemula</option>
+              <option value="menengah">Menengah</option>
+              <option value="lanjut">Lanjut</option>
+              {formData.level && !['pemula', 'menengah', 'lanjut'].includes(formData.level) && (
+                <option value={formData.level}>{formData.level}</option>
+              )}
             </select>
           </div>
 

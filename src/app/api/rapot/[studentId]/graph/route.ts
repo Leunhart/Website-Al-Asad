@@ -23,8 +23,8 @@ export async function GET(_request: Request, { params }: RouteContext) {
 
     const supabase = await createClient()
     const { data, error } = await supabase
-      .from('v_student_rapot_sheets')
-      .select('created_at,total_score_resolved')
+      .from('score_sheets')
+      .select('created_at, total_score, score_rounds(total_score)')
       .eq('student_id', parsedId)
       .order('created_at', { ascending: true })
 
@@ -33,10 +33,14 @@ export async function GET(_request: Request, { params }: RouteContext) {
       return NextResponse.json({ ok: false, error: 'Failed to fetch graph data' }, { status: 500 })
     }
 
-    const series = (data ?? []).map((row) => ({
-      d: row.created_at ? new Date(row.created_at).toISOString().slice(0, 10) : null,
-      total_score: row.total_score_resolved ?? 0,
-    }))
+    const series = (data ?? []).map((row) => {
+      const rounds = Array.isArray(row.score_rounds) ? row.score_rounds : []
+      const roundsSum = rounds.reduce((sum, round) => sum + (round.total_score ?? 0), 0)
+      return {
+        d: row.created_at ? new Date(row.created_at).toISOString().slice(0, 10) : null,
+        total_score: row.total_score ?? roundsSum,
+      }
+    })
 
     return NextResponse.json({ ok: true, data: series })
   } catch (error) {

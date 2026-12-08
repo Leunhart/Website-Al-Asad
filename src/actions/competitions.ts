@@ -1,6 +1,7 @@
 'use server'
 
-import { supabase } from '../lib/supabase'
+import { createClient } from '../lib/supabase-server'
+import { requireAdmin } from './auth'
 import { Competition } from '../types/database'
 
 export type NewCompetitionInput = {
@@ -23,6 +24,7 @@ export type UpdateCompetitionInput = {
 
 export async function getCompetitions(): Promise<Competition[]> {
   try {
+    const supabase = await createClient()
     const { data, error } = await supabase
       .from('competitions')
       .select('*')
@@ -42,13 +44,14 @@ export async function getCompetitions(): Promise<Competition[]> {
 
 export async function getActiveCompetitionsWithLiveScores(): Promise<Competition[]> {
   try {
-    const now = new Date().toISOString()
+    const supabase = await createClient()
+    const today = new Date().toISOString().slice(0, 10)
     
     const { data, error } = await supabase
       .from('competitions')
       .select('*')
-      .lte('start_date', now)
-      .gte('end_date', now)
+      .lte('start_date', today)
+      .gte('end_date', today)
       .order('start_date', { ascending: true })
 
     if (error) {
@@ -65,6 +68,7 @@ export async function getActiveCompetitionsWithLiveScores(): Promise<Competition
 
 export async function getCompetitionById(id: number): Promise<Competition | null> {
   try {
+    const supabase = await createClient()
     const { data, error } = await supabase
       .from('competitions')
       .select('*')
@@ -87,6 +91,8 @@ export async function createCompetition(
   input: NewCompetitionInput,
 ): Promise<Competition | null> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const payload = {
       event_name: input.event_name,
       organizer: input.organizer ?? null,
@@ -119,6 +125,8 @@ export async function updateCompetition(
   input: UpdateCompetitionInput,
 ): Promise<Competition | null> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const updatePayload: Partial<Competition> = {}
 
     if (typeof input.event_name !== 'undefined') updatePayload.event_name = input.event_name
@@ -149,6 +157,8 @@ export async function updateCompetition(
 
 export async function deleteCompetition(id: number): Promise<boolean> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const { error } = await supabase
       .from('competitions')
       .delete()

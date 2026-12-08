@@ -42,7 +42,7 @@ const Lomba = () => {
                 await loadCompetitions() // Refresh the list
                 console.log('Lomba berhasil ditambahkan')
             } else {
-                console.error('Error adding lomba')
+                alert('Gagal menambahkan lomba.')
             }
         } catch (error) {
             console.error('Error adding lomba:', error)
@@ -66,7 +66,7 @@ const Lomba = () => {
                 await loadCompetitions() // Refresh the list
                 console.log('Lomba berhasil diperbarui')
             } else {
-                console.error('Error updating lomba')
+                alert('Gagal memperbarui lomba.')
             }
         } catch (error) {
             console.error('Error updating lomba:', error)
@@ -82,7 +82,7 @@ const Lomba = () => {
                 await loadCompetitions() // Refresh the list
                 console.log('Lomba berhasil dihapus')
             } else {
-                console.error('Error deleting lomba')
+                alert('Gagal menghapus lomba.')
             }
         } catch (error) {
             console.error('Error deleting lomba:', error)

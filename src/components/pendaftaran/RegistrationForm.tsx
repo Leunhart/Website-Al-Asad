@@ -5,10 +5,12 @@ import { registerStudent } from '@/src/actions/registration'
 
 interface RegistrationData {
   full_name: string
+  gender: string
   email: string
   phone: string
   date_of_birth: string
   address: string
+  level_requested: string
   parent_name: string
   parent_phone: string
   experience: string
@@ -26,9 +28,11 @@ export default function RegistrationForm() {
       '',
       'Data Calon Anggota:',
       'Nama: ' + d.full_name,
+      'Jenis Kelamin: ' + (d.gender === 'pria' ? 'Laki-laki' : d.gender === 'wanita' ? 'Perempuan' : d.gender),
       'Email: ' + d.email,
       'Telepon: ' + d.phone,
       'Tanggal Lahir: ' + d.date_of_birth,
+      'Level: ' + (d.level_requested || '-'),
       'Alamat: ' + d.address,
       '',
       'Data Orang Tua / Wali:',
@@ -49,10 +53,12 @@ export default function RegistrationForm() {
     const form = new FormData(e.currentTarget)
     const data: RegistrationData = {
       full_name: (form.get('full_name') as string || '').trim(),
+      gender: (form.get('gender') as string || '').trim(),
       email: (form.get('email') as string || '').trim(),
       phone: (form.get('phone') as string || '').trim(),
       date_of_birth: (form.get('date_of_birth') as string || '').trim(),
       address: (form.get('address') as string || '').trim(),
+      level_requested: (form.get('level_requested') as string || '').trim(),
       parent_name: (form.get('parent_name') as string || '').trim(),
       parent_phone: (form.get('parent_phone') as string || '').trim(),
       experience: (form.get('experience') as string || '').trim(),
@@ -60,7 +66,14 @@ export default function RegistrationForm() {
     }
     
     // Simpan ke database dulu
-    registerStudent(data).then(result => {
+    registerStudent({
+      full_name: data.full_name,
+      gender: data.gender,
+      date_of_birth: data.date_of_birth,
+      phone: data.phone,
+      address: data.address,
+      level_requested: data.level_requested || null,
+    }).then(result => {
       if (!result.success) {
         setAlert({ type: 'error', text: result.error || 'Gagal menyimpan data pendaftaran' })
         setLoading(false)
@@ -117,9 +130,28 @@ export default function RegistrationForm() {
             <input type="tel" id="phone" name="phone" required className="w-full px-4 py-3 rounded-lg bg-[#0f1f14] border border-[#e7efe9]/20 focus:border-[#e7efe9]/50 focus:outline-none focus:ring-2 focus:ring-[#e7efe9]/20" placeholder="08123456789" />
           </div>
         </div>
+        <div className="grid md:grid-cols-2 gap-5">
+          <div>
+            <label htmlFor="gender" className="block text-sm font-medium mb-2">Jenis Kelamin <span className="text-red-400">*</span></label>
+            <select id="gender" name="gender" required className="w-full px-4 py-3 rounded-lg bg-[#0f1f14] border border-[#e7efe9]/20 focus:border-[#e7efe9]/50 focus:outline-none focus:ring-2 focus:ring-[#e7efe9]/20">
+              <option value="">Pilih jenis kelamin</option>
+              <option value="pria">Laki-laki</option>
+              <option value="wanita">Perempuan</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="date_of_birth" className="block text-sm font-medium mb-2">Tanggal Lahir <span className="text-red-400">*</span></label>
+            <input type="date" id="date_of_birth" name="date_of_birth" required className="w-full px-4 py-3 rounded-lg bg-[#0f1f14] border border-[#e7efe9]/20 focus:border-[#e7efe9]/50 focus:outline-none focus:ring-2 focus:ring-[#e7efe9]/20" />
+          </div>
+        </div>
         <div>
-          <label htmlFor="date_of_birth" className="block text-sm font-medium mb-2">Tanggal Lahir <span className="text-red-400">*</span></label>
-          <input type="date" id="date_of_birth" name="date_of_birth" required className="w-full px-4 py-3 rounded-lg bg-[#0f1f14] border border-[#e7efe9]/20 focus:border-[#e7efe9]/50 focus:outline-none focus:ring-2 focus:ring-[#e7efe9]/20" />
+          <label htmlFor="level_requested" className="block text-sm font-medium mb-2">Level yang Diminati (Opsional)</label>
+          <select id="level_requested" name="level_requested" className="w-full px-4 py-3 rounded-lg bg-[#0f1f14] border border-[#e7efe9]/20 focus:border-[#e7efe9]/50 focus:outline-none focus:ring-2 focus:ring-[#e7efe9]/20">
+            <option value="">Pilih level (opsional)</option>
+            <option value="pemula">Pemula</option>
+            <option value="menengah">Menengah</option>
+            <option value="lanjut">Lanjut</option>
+          </select>
         </div>
         <div>
           <label htmlFor="address" className="block text-sm font-medium mb-2">Alamat Lengkap <span className="text-red-400">*</span></label>
