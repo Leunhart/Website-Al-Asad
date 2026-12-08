@@ -1,6 +1,7 @@
 'use server'
 
-import { supabase } from '@/src/lib/supabase'
+import { createClient } from '@/src/lib/supabase-server'
+import { requireAdmin } from './auth'
 import { Student } from '@/src/types/database'
 
 export type NewStudentInput = {
@@ -34,6 +35,7 @@ export async function getStudents(
   academyId?: number | null
 ): Promise<{ data: Student[], count: number }> {
   try {
+    const supabase = await createClient()
     let query = supabase
       .from('students')
       .select('id_students, full_name, status, level, asal_sekolah, gender, date_of_birth, address', { count: 'exact' })
@@ -79,6 +81,7 @@ export async function getStudents(
 
 export async function getStudentById(id: number): Promise<Student | null> {
   try {
+    const supabase = await createClient()
     const { data, error } = await supabase
       .from('students')
       .select('*')
@@ -99,6 +102,9 @@ export async function getStudentById(id: number): Promise<Student | null> {
 
 export async function createStudent(input: NewStudentInput): Promise<Student | null> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
+
     // Validate input
     if (!input.full_name || input.full_name.trim() === '') {
       console.error('[createStudent] Validation error: full_name is required')
@@ -166,6 +172,8 @@ export async function updateStudent(
   input: UpdateStudentInput,
 ): Promise<Student | null> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const updatePayload: Partial<Student> = {}
 
     if (typeof input.full_name !== 'undefined') updatePayload.full_name = input.full_name
@@ -199,6 +207,8 @@ export async function updateStudent(
 
 export async function deleteStudent(id: number): Promise<boolean> {
   try {
+    await requireAdmin()
+    const supabase = await createClient()
     const { error } = await supabase
       .from('students')
       .delete()
