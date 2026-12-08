@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 interface PrestasiFormProps {
   isOpen: boolean
@@ -19,7 +19,7 @@ interface PrestasiData {
 }
 
 const PrestasiForm = ({ isOpen, onClose, onSubmit, initialData }: PrestasiFormProps) => {
-  const [formData, setFormData] = useState<PrestasiData>(initialData || {
+  const [formData, setFormData] = useState<PrestasiData>({
     event_name: '',
     athlete_name: '',
     date: '',
@@ -38,6 +38,27 @@ const PrestasiForm = ({ isOpen, onClose, onSubmit, initialData }: PrestasiFormPr
       description: ''
     })
   }
+
+  useEffect(() => {
+    if (isOpen) {
+      if (initialData) {
+        const rawEvent = initialData.event_name || ''
+        const sepIdx = rawEvent.lastIndexOf(' - ')
+        const parsedEvent = sepIdx !== -1 ? rawEvent.slice(0, sepIdx) : rawEvent
+        const parsedType = initialData.achievement_type || (sepIdx !== -1 ? rawEvent.slice(sepIdx + 3) : '')
+        setFormData({
+          event_name: parsedEvent,
+          athlete_name: initialData.athlete_name || '',
+          date: initialData.date ? initialData.date.split('T')[0] : '',
+          category: initialData.category || 'Individual',
+          achievement_type: parsedType,
+          description: initialData.description || ''
+        })
+      } else {
+        resetForm()
+      }
+    }
+  }, [initialData, isOpen])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

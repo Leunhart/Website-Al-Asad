@@ -3,7 +3,7 @@ import { useRef } from 'react'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
 import SiswaForm from '../../../components/forms/SiswaForm'
-import { getStudents, createStudent, updateStudent, deleteStudent } from '../../../actions/students'
+import { getStudents, createStudentWithResult, updateStudentWithResult, deleteStudent } from '../../../actions/students'
 import { exportToXlsx } from '@/src/lib/export-excel'
 
 const Siswa = () => {
@@ -104,7 +104,7 @@ const Siswa = () => {
 
             console.log('Data being sent to createStudent:', studentData)
             
-            const result = await createStudent(studentData)
+            const { data: result, error } = await createStudentWithResult(studentData)
             if (result) {
                 // Clear cache since data has changed
                 setQueryCache({})
@@ -112,8 +112,8 @@ const Siswa = () => {
                 console.log('Siswa berhasil ditambahkan:', result)
                 alert('Siswa berhasil ditambahkan')
             } else {
-                console.error('Error adding siswa: createStudent returned null')
-                alert('Gagal menambahkan siswa. Silakan coba lagi atau periksa data yang dimasukkan.\n\nPastikan semua data yang dimasukkan valid, akademi yang dipilih tersedia, dan level yang dipilih adalah salah satu dari: pemula, menengah, atau lanjut.')
+                console.error('Error adding siswa:', error)
+                alert(`Gagal menambahkan siswa: ${error || 'Periksa data atau izin RLS.'}`)
             }
         } catch (error) {
             console.error('Error adding siswa:', error)
@@ -143,14 +143,16 @@ const Siswa = () => {
                 status: data.status || undefined
             }
 
-            const result = await updateStudent(editingData.id_students, studentData)
+            const { data: result, error } = await updateStudentWithResult(editingData.id_students, studentData)
             if (result) {
                 // Clear cache since data has changed
                 setQueryCache({})
                 await loadStudents()
                 console.log('Siswa berhasil diperbarui')
+                alert('Siswa berhasil diperbarui')
             } else {
-                alert('Gagal memperbarui data siswa.')
+                console.error('Error updating siswa:', error)
+                alert(`Gagal memperbarui data siswa: ${error || 'Periksa data atau izin RLS.'}`)
             }
         } catch (error) {
             console.error('Error updating siswa:', error)

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 interface PeralatanFormProps {
   isOpen: boolean
@@ -18,7 +18,7 @@ interface PeralatanData {
 }
 
 const PeralatanForm = ({ isOpen, onClose, onSubmit, initialData }: PeralatanFormProps) => {
-  const [formData, setFormData] = useState<PeralatanData>(initialData || {
+  const [formData, setFormData] = useState<PeralatanData>({
     name: '',
     type: '',
     quantity: 1,
@@ -35,6 +35,22 @@ const PeralatanForm = ({ isOpen, onClose, onSubmit, initialData }: PeralatanForm
       location: ''
     })
   }
+
+  useEffect(() => {
+    if (isOpen) {
+      if (initialData) {
+        setFormData({
+          name: initialData.name || '',
+          type: initialData.type || '',
+          quantity: Number(initialData.quantity) || 1,
+          condition: initialData.condition || 'Tersedia',
+          location: initialData.location || ''
+        })
+      } else {
+        resetForm()
+      }
+    }
+  }, [initialData, isOpen])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

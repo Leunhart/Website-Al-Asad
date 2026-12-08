@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 interface AkademiFormProps {
   isOpen: boolean
@@ -18,7 +18,7 @@ interface AkademiData {
 }
 
 const AkademiForm = ({ isOpen, onClose, onSubmit, initialData }: AkademiFormProps) => {
-  const [formData, setFormData] = useState<AkademiData>(initialData || {
+  const [formData, setFormData] = useState<AkademiData>({
     name: '',
     phone: '',
     email: '',
@@ -26,9 +26,31 @@ const AkademiForm = ({ isOpen, onClose, onSubmit, initialData }: AkademiFormProp
     logo: ''
   })
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (isOpen) {
+      if (initialData) {
+        setFormData({
+          name: initialData.name || '',
+          phone: initialData.phone || '',
+          email: initialData.email || '',
+          address: initialData.address || '',
+          logo: initialData.logo || ''
+        })
+      } else {
+        setFormData({
+          name: '',
+          phone: '',
+          email: '',
+          address: '',
+          logo: ''
+        })
+      }
+    }
+  }, [initialData, isOpen])
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    onSubmit(formData)
+    await onSubmit(formData)
     onClose()
   }
 

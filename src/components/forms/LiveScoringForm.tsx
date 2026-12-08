@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 interface LiveScoringFormProps {
   isOpen: boolean
@@ -17,7 +17,7 @@ interface LiveScoringData {
 }
 
 const LiveScoringForm = ({ isOpen, onClose, onSubmit, initialData }: LiveScoringFormProps) => {
-  const [formData, setFormData] = useState<LiveScoringData>(initialData || {
+  const [formData, setFormData] = useState<LiveScoringData>({
     athlete_name: '',
     score: 0,
     round: '1',
@@ -32,6 +32,21 @@ const LiveScoringForm = ({ isOpen, onClose, onSubmit, initialData }: LiveScoring
       notes: ''
     })
   }
+
+  useEffect(() => {
+    if (isOpen) {
+      if (initialData) {
+        setFormData({
+          athlete_name: initialData.athlete_name || '',
+          score: Number(initialData.score) || 0,
+          round: String(initialData.round || '1'),
+          notes: initialData.notes || ''
+        })
+      } else {
+        resetForm()
+      }
+    }
+  }, [initialData, isOpen])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

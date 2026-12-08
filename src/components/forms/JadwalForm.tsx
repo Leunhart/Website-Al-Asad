@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 interface JadwalFormProps {
   isOpen: boolean
@@ -21,7 +21,7 @@ interface JadwalData {
 }
 
 const JadwalForm = ({ isOpen, onClose, onSubmit, initialData }: JadwalFormProps) => {
-  const [formData, setFormData] = useState<JadwalData>(initialData || {
+  const [formData, setFormData] = useState<JadwalData>({
     title: '',
     day: '',
     start_time: '',
@@ -44,6 +44,25 @@ const JadwalForm = ({ isOpen, onClose, onSubmit, initialData }: JadwalFormProps)
       description: ''
     })
   }
+
+  useEffect(() => {
+    if (isOpen) {
+      if (initialData) {
+        setFormData({
+          title: initialData.title || '',
+          day: initialData.day || '',
+          start_time: initialData.start_time || '',
+          end_time: initialData.end_time || '',
+          location: initialData.location || '',
+          coach_name: initialData.coach_name || '',
+          max_participants: initialData.max_participants || 10,
+          description: initialData.description || ''
+        })
+      } else {
+        resetForm()
+      }
+    }
+  }, [initialData, isOpen])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

@@ -100,20 +100,23 @@ export async function getStudentById(id: number): Promise<Student | null> {
   }
 }
 
-export async function createStudent(input: NewStudentInput): Promise<Student | null> {
+export type StudentMutationResult = {
+  data: Student | null
+  error?: string
+}
+
+export async function createStudentWithResult(input: NewStudentInput): Promise<StudentMutationResult> {
   try {
     await requireAdmin()
     const supabase = await createClient()
 
     // Validate input
     if (!input.full_name || input.full_name.trim() === '') {
-      console.error('[createStudent] Validation error: full_name is required')
-      return null
+      return { data: null, error: 'Nama lengkap wajib diisi.' }
     }
 
     if (!input.id_academies) {
-      console.error('[createStudent] Validation error: id_academies is required')
-      return null
+      return { data: null, error: 'Akademi wajib dipilih.' }
     }
 
     const payload = {
@@ -128,8 +131,6 @@ export async function createStudent(input: NewStudentInput): Promise<Student | n
       status: input.status || 'active',
     }
 
-    console.log('[createStudent] Payload:', payload)
-
     const { data, error } = await supabase
       .from('students')
       .insert(payload)
@@ -138,32 +139,32 @@ export async function createStudent(input: NewStudentInput): Promise<Student | n
 
     if (error) {
       console.error('[createStudent] Supabase error:', error)
-      console.error('[createStudent] Error message:', error.message)
-      console.error('[createStudent] Error code:', error.code)
-      console.error('[createStudent] Error details:', error.details)
-      console.error('[createStudent] Error hint:', error.hint)
-      return null
+      return { data: null, error: `${error.message}${error.code ? ` (${error.code})` : ''}` }
     }
 
     if (!data) {
-      console.error('[createStudent] No data returned from Supabase')
-      return null
+      return { data: null, error: 'Data siswa tidak dikembalikan oleh database.' }
     }
 
-    return data as Student
+    return { data: data as Student }
   } catch (error) {
     console.error('[createStudent] Unexpected error:', error)
-    if (error instanceof Error) {
-      console.error('[createStudent] Error stack:', error.stack)
+    return {
+      data: null,
+      error: error instanceof Error ? error.message : 'Terjadi kesalahan saat menyimpan siswa.',
     }
-    return null
   }
 }
 
-export async function updateStudent(
+export async function createStudent(input: NewStudentInput): Promise<Student | null> {
+  const res = await createStudentWithResult(input)
+  return res.data
+}
+
+export async function updateStudentWithResult(
   id: number,
   input: UpdateStudentInput,
-): Promise<Student | null> {
+): Promise<StudentMutationResult> {
   try {
     await requireAdmin()
     const supabase = await createClient()
@@ -188,14 +189,25 @@ export async function updateStudent(
 
     if (error) {
       console.error('[updateStudent] error:', error)
-      return null
+      return { data: null, error: `${error.message}${error.code ? ` (${error.code})` : ''}` }
     }
 
-    return data as Student
+    return { data: data as Student }
   } catch (error) {
     console.error('[updateStudent] unexpected error:', error)
-    return null
+    return {
+      data: null,
+      error: error instanceof Error ? error.message : 'Terjadi kesalahan saat memperbarui siswa.',
+    }
   }
+}
+
+export async function updateStudent(
+  id: number,
+  input: UpdateStudentInput,
+): Promise<Student | null> {
+  const res = await updateStudentWithResult(id, input)
+  return res.data
 }
 
 export async function deleteStudent(id: number): Promise<boolean> {

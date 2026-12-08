@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 interface LombaFormProps {
   isOpen: boolean
@@ -18,7 +18,7 @@ interface LombaData {
 }
 
 const LombaForm = ({ isOpen, onClose, onSubmit, initialData }: LombaFormProps) => {
-  const [formData, setFormData] = useState<LombaData>(initialData || {
+  const [formData, setFormData] = useState<LombaData>({
     event_name: '',
     organizer: '',
     location: '',
@@ -35,6 +35,22 @@ const LombaForm = ({ isOpen, onClose, onSubmit, initialData }: LombaFormProps) =
       end_date: ''
     })
   }
+
+  useEffect(() => {
+    if (isOpen) {
+      if (initialData) {
+        setFormData({
+          event_name: initialData.event_name || '',
+          organizer: initialData.organizer || '',
+          location: initialData.location || '',
+          start_date: initialData.start_date ? initialData.start_date.split('T')[0] : '',
+          end_date: initialData.end_date ? initialData.end_date.split('T')[0] : ''
+        })
+      } else {
+        resetForm()
+      }
+    }
+  }, [initialData, isOpen])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

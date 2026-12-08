@@ -23,7 +23,7 @@ interface Academy {
 }
 
 const TestimoniForm = ({ isOpen, onClose, onSubmit, initialData }: TestimoniFormProps) => {
-  const [formData, setFormData] = useState<TestimoniData>(initialData || {
+  const [formData, setFormData] = useState<TestimoniData>({
     reviewer_name: '',
     content: '',
     rating: 5,
@@ -31,6 +31,26 @@ const TestimoniForm = ({ isOpen, onClose, onSubmit, initialData }: TestimoniForm
   })
 
   const [academies, setAcademies] = useState<Academy[]>([])
+
+  useEffect(() => {
+    if (isOpen) {
+      if (initialData) {
+        setFormData({
+          reviewer_name: initialData.reviewer_name || '',
+          content: initialData.content || '',
+          rating: Number(initialData.rating) || 5,
+          id_academies: initialData.id_academies || 1
+        })
+      } else {
+        setFormData({
+          reviewer_name: '',
+          content: '',
+          rating: 5,
+          id_academies: 1
+        })
+      }
+    }
+  }, [initialData, isOpen])
 
   useEffect(() => {
     const loadAcademies = async () => {
@@ -44,9 +64,9 @@ const TestimoniForm = ({ isOpen, onClose, onSubmit, initialData }: TestimoniForm
     loadAcademies()
   }, [])
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    onSubmit(formData)
+    await onSubmit(formData)
     onClose()
   }
 

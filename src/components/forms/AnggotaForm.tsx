@@ -36,7 +36,14 @@ const AnggotaForm = ({ isOpen, onClose, onSubmit, initialData }: AnggotaFormProp
           email: initialData.email || '',
           role: initialData.role || 'admin',
         })
-      } 
+      } else {
+        setFormData({
+          full_name: '',
+          phone: '',
+          email: '',
+          role: 'admin',
+        })
+      }
     }
   }, [initialData, isOpen]) 
   // -------------------------
