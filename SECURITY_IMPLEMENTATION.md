@@ -244,3 +244,11 @@ limit 50;
 - [ ] Vercel WAF/edge rate limit atau Redis rate-limit aktif.
 - [ ] Secret disimpan sebagai Vercel environment variable.
 - [ ] Evaluasi berkala dependency dan Supabase advisory.
+
+## 10. Diagram DFD
+
+Diagram Data Flow lengkap untuk konteks sistem, proses autentikasi, RBAC/ABAC, OAuth/OIDC, audit, dan encryption tersedia pada:
+
+- `DFD_SECURITY.md`
+
+Dokumen tersebut memuat DFD Level 0, Level 1, sequence diagram login password, sequence diagram Google OIDC, decision flow RBAC/ABAC, serta pemetaan STRIDE pada aliran data.
