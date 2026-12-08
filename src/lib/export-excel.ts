@@ -18,9 +18,6 @@ export const exportToXlsx = async (
     throw new Error('Tidak ada data untuk diekspor')
   }
 
-  const XLSX = await import('xlsx')
-
-  // Ensure consistent column order by collecting all keys
   const columns = Array.from(
     rows.reduce<Set<string>>((set, row) => {
       Object.keys(row).forEach((key) => set.add(key))
@@ -28,18 +25,23 @@ export const exportToXlsx = async (
     }, new Set<string>())
   )
 
-  const normalizedRows = rows.map((row) => {
-    const normalized: Record<string, string | number> = {}
-    columns.forEach((key) => {
-      normalized[key] = normalizeValue(row[key])
-    })
-    return normalized
-  })
+  const escapeCsv = (value: unknown) => {
+    const text = String(normalizeValue(value))
+    return `"${text.replace(/"/g, '""')}"`
+  }
 
-  const workbook = XLSX.utils.book_new()
-  const worksheet = XLSX.utils.json_to_sheet(normalizedRows, { header: columns })
-  XLSX.utils.book_append_sheet(workbook, worksheet, sheetName)
+  const csv = [
+    columns.map(escapeCsv).join(','),
+    ...rows.map((row) => columns.map((key) => escapeCsv(row[key])).join(',')),
+  ].join('\r\n')
 
-  const safeFileName = fileName.trim() === '' ? 'data' : fileName.trim()
-  XLSX.writeFile(workbook, `${safeFileName}.xlsx`)
+  const blob = new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = `${fileName.trim() || sheetName.toLowerCase()}.csv`
+  document.body.appendChild(anchor)
+  anchor.click()
+  anchor.remove()
+  URL.revokeObjectURL(url)
 }

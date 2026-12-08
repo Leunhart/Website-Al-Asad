@@ -1,74 +1,72 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/src/lib/supabase-server'
+import { writeAuditEvent } from '@/src/lib/audit'
 
 export async function POST(request: Request) {
-  const { email, password } = await request.json()
+  const body = await request.json().catch(() => null)
+  const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : ''
+  const password = typeof body?.password === 'string' ? body.password : ''
+
+  if (!email || !password) {
+    return NextResponse.json(
+      { success: false, error: 'Email and password are required' },
+      { status: 400 }
+    )
+  }
 
   try {
     const supabase = await createClient()
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
 
-    // Query users table directly instead of Supabase auth
+    if (error || !data.user) {
+      await writeAuditEvent({
+        action: 'LOGIN_FAILED',
+        tableName: 'auth',
+        ipAddress: request.headers.get('x-forwarded-for'),
+        userAgent: request.headers.get('user-agent'),
+        metadata: { email },
+      })
+      return NextResponse.json(
+        { success: false, error: 'Invalid email or password' },
+        { status: 401 }
+      )
+    }
+
     const { data: userData, error: userError } = await supabase
       .from('users')
-      .select('*')
-      .eq('email', email)
+      .select('unique_id, full_name, email, role, auth_user_id')
+      .eq('auth_user_id', data.user.id)
       .single()
 
-    if (userError) {
-      console.error('User query error:', userError.message)
-      return NextResponse.json(
-        { success: false, error: 'Invalid email or password' },
-        { status: 401 }
-      )
-    }
-
-    if (!userData) {
-      return NextResponse.json(
-        { success: false, error: 'User not found' },
-        { status: 404 }
-      )
-    }
-
-    // Simple password check (in production, use proper hashing)
-    if (userData.password !== password) {
-      return NextResponse.json(
-        { success: false, error: 'Invalid email or password' },
-        { status: 401 }
-      )
-    }
-
-    // Check if user is admin
-    if (userData.role !== 'admin') {
+    if (userError || !userData || userData.role !== 'admin') {
+      await supabase.auth.signOut()
       return NextResponse.json(
         { success: false, error: 'Unauthorized - admin access required' },
         { status: 403 }
       )
     }
 
-    // set auth-token cookie  
-    const response = NextResponse.json({
+    await writeAuditEvent({
+      actorId: data.user.id,
+      actorRole: 'admin',
+      action: 'LOGIN_SUCCESS',
+      tableName: 'auth',
+      recordId: userData.unique_id.toString(),
+      ipAddress: request.headers.get('x-forwarded-for'),
+      userAgent: request.headers.get('user-agent'),
+      metadata: { email },
+    })
+
+    return NextResponse.json({
       success: true,
       user: {
         id: userData.unique_id,
         email: userData.email,
-        role: userData.role
-      }
+        role: userData.role,
+      },
     })
-
-    response.cookies.set('auth-token', userData.unique_id.toString(), {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      maxAge: 60 * 60 * 24, // 1 day
-      path: '/',
-    })
-
-    return response
-
-  } catch (err) {
-    console.error('Login error:', err)
-    return NextResponse.json(
-      { success: false, error: 'Server error' },
-      { status: 500 }
-    )
+  } catch (error) {
+    console.error('Login error:', error)
+    return NextResponse.json({ success: false, error: 'Server error' }, { status: 500 })
   }
 }

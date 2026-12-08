@@ -35,7 +35,6 @@ const Anggota = () => {
                 email: data.email,
                 phone: data.phone,
                 role: data.role,
-                password: data.password || undefined // Pass password if provided, otherwise let backend use default
             }
 
             const result = await createUser(userData)
@@ -85,11 +84,7 @@ const Anggota = () => {
     }
 
     const openEditForm = (anggotaData: any) => {
-        // Include all fields including empty password for edit form
-        setEditingData({
-            ...anggotaData,
-            password: '' // Don't show existing password, but include field
-        })
+        setEditingData({ ...anggotaData })
         setIsFormOpen(true)
     }
 

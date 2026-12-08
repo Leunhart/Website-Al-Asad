@@ -1,29 +1,35 @@
 'use server'
 
 import { createClient } from '../lib/supabase-server'
-import { supabase } from '../lib/supabase'
 import { redirect } from 'next/navigation'
-import { cookies } from 'next/headers'
 
 export async function login(formData: FormData) {
-  const email = formData.get('email') as string
-  const password = formData.get('password') as string
-
+  const email = String(formData.get('email') ?? '')
+  const password = String(formData.get('password') ?? '')
   const supabase = await createClient()
 
-  const { error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-  })
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password })
 
-  if (error) {
-    return { error: error.message }
+  if (error || !data.user) {
+    return { error: error?.message ?? 'Login gagal' }
+  }
+
+  const { data: profile } = await supabase
+    .from('users')
+    .select('role')
+    .eq('auth_user_id', data.user.id)
+    .maybeSingle()
+
+  if (profile?.role !== 'admin') {
+    await supabase.auth.signOut()
+    return { error: 'Akses admin diperlukan' }
   }
 
   redirect('/admin/dashboard')
 }
 
 export async function logout() {
+  const supabase = await createClient()
   await supabase.auth.signOut()
   redirect('/auth/login')
 }
@@ -34,10 +40,7 @@ export async function getUser() {
   return user
 }
 
-// nambahin required admin + requireaut
-//import { cookies } from 'next/headers'
-
-// 1. Get current auth session user (from Supabase Auth)
+// 1. Get current authenticated Supabase user
 export async function getCurrentUser() {
   const supabase = await createClient()
 
@@ -50,19 +53,18 @@ export async function getCurrentUser() {
   return user
 }
 
-// 2. Get profile from your "users" table
+// 2. Get application profile mapped to the authenticated identity
 export async function getCurrentProfile() {
-  const cookieStore = await cookies()
-  const token = cookieStore.get('auth-token')?.value
-  if (!token) return null
-
   const supabase = await createClient()
+  const { data: authData, error: authError } = await supabase.auth.getUser()
+
+  if (authError || !authData.user) return null
 
   const { data, error } = await supabase
     .from('users')
-    .select('*')
-    .eq('unique_id', token)
-    .single()
+    .select('unique_id, full_name, role, phone, email, id_coaches, created_at, updated_at')
+    .eq('auth_user_id', authData.user.id)
+    .maybeSingle()
 
   if (error) {
     console.error('[getCurrentProfile] error:', error)

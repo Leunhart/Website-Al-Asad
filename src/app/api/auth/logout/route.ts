@@ -1,26 +1,25 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/src/lib/supabase-server'
 
-export async function POST() {
+export async function POST(request: Request) {
   try {
     const supabase = await createClient()
+    const { data } = await supabase.auth.getUser()
+    await supabase.auth.signOut()
 
-    // Clear auth cookie
-    const response = NextResponse.json({
-      success: true,
-      message: 'Logout successful'
-    })
-    response.cookies.delete('auth-token')
-
-    return response
-
-  } catch (err) {
-    console.error('Logout error:', err)
-    const response = NextResponse.json(
-      { success: false, error: 'Logout failed' },
-      { status: 500 }
+    await import('@/src/lib/audit').then(({ writeAuditEvent }) =>
+      writeAuditEvent({
+        actorId: data.user?.id,
+        action: 'LOGOUT',
+        tableName: 'auth',
+        ipAddress: request.headers.get('x-forwarded-for'),
+        userAgent: request.headers.get('user-agent'),
+      }),
     )
-    response.cookies.delete('auth-token')
-    return response
+
+    return NextResponse.json({ success: true, message: 'Logout successful' })
+  } catch (error) {
+    console.error('Logout error:', error)
+    return NextResponse.json({ success: false, error: 'Logout failed' }, { status: 500 })
   }
 }

@@ -14,7 +14,6 @@ interface AnggotaData {
   phone: string
   email: string
   role: 'admin' | 'coach'
-  password?: string
 }
 
 const AnggotaForm = ({ isOpen, onClose, onSubmit, initialData }: AnggotaFormProps) => {
@@ -23,7 +22,6 @@ const AnggotaForm = ({ isOpen, onClose, onSubmit, initialData }: AnggotaFormProp
     phone: '',
     email: '',
     role: 'admin',
-    password: ''
   })
 
   // --- PERBAIKAN DI SINI ---
@@ -37,18 +35,8 @@ const AnggotaForm = ({ isOpen, onClose, onSubmit, initialData }: AnggotaFormProp
           phone: initialData.phone || '',
           email: initialData.email || '',
           role: initialData.role || 'admin',
-          password: '' // Password dikosongkan untuk keamanan & input baru
         })
-      } else {
-        // Mode Tambah: Reset form menjadi kosong
-        setFormData({
-          full_name: '',
-          phone: '',
-          email: '',
-          role: 'admin',
-          password: ''
-        })
-      }
+      } 
     }
   }, [initialData, isOpen]) 
   // -------------------------
@@ -148,17 +136,11 @@ const AnggotaForm = ({ isOpen, onClose, onSubmit, initialData }: AnggotaFormProp
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Password {initialData && <span className="text-xs text-gray-500 font-normal">(Kosongkan jika tidak ingin mengubah)</span>}
+              Password dikelola melalui Supabase Auth
             </label>
-            <input
-              type="password"
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
-              placeholder={initialData ? "******" : ""}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
-              {...(!initialData && { required: true })} // Password wajib hanya saat tambah baru
-            />
+            <p className="text-xs text-gray-500">
+              Buat akun dan reset password dari Supabase Authentication, lalu petakan akun ke tabel anggota.
+            </p>
           </div>
 
           <div className="flex gap-3 pt-4">
