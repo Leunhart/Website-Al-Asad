@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
@@ -27,7 +28,7 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
         <a href="/" className="flex items-center gap-3 font-bold text-[var(--green-text-primary)] text-xl">
           <div className="w-10 h-10 rounded-full bg-[#345243] grid place-items-center text-lg shadow-md">
-            🎯
+            <Image src="/icon.png" alt="Logo" width={40} height={40} className="object-cover rounded-full" />
           </div>
           <span>Al-Asad</span>
         </a>
