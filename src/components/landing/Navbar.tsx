@@ -27,8 +27,15 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 bg-[#192F0E] shadow-lg border-b border-white/5">
       <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
         <a href="/" className="flex items-center gap-3 font-bold text-[var(--green-text-primary)] text-xl">
-          <div className="w-10 h-10 rounded-full bg-[#345243] grid place-items-center text-lg shadow-md">
-            <Image src="/icon.png" alt="Logo" width={40} height={40} className="object-cover rounded-full" />
+          <div className="w-12 h-12 flex items-center justify-center shrink-0">
+            <Image
+              src="/icon.png"
+              alt="Logo Al-Asad"
+              width={48}
+              height={48}
+              className="w-12 h-12 object-contain"
+              priority
+            />
           </div>
           <span>Al-Asad</span>
         </a>
